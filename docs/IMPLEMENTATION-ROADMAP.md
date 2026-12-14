@@ -100,3 +100,5 @@ Do not use real employee/customer data, production credentials, or public networ
 - This is a containment mitigation only. It does not implement MQTT authentication, API authentication/RBAC, driver identity binding, or production authorization.
 - Related blocking issue remains OPEN: https://github.com/binesheb/jspl-transport-management/issues/17
 - Status: FIXED—UNVERIFIED until Compose config validation and a network exposure test pass.
+
+- Added CI verification of Compose network exposure: MQTT has no host port; backend and dashboard host bindings must be 127.0.0.1. Awaiting CI execution.
