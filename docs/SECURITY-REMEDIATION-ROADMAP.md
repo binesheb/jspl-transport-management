@@ -6,7 +6,7 @@
 ## TRANSPORT-SEC-001 — High — POC API exposes driver location and booking operations without authentication
 - **Status:** OPEN
 - **Confidence:** High.
-- **Evidence:** `backend/app/main.py` lines 83–234 exposes driver listing, online/offline state, location updates, booking creation/listing, offers, acceptance, decline and status updates without authentication dependencies. The API includes driver latitude/longitude and booking data. Compose publishes the backend port at line 44.
+- **Evidence:** `backend/app/main.py` lines 83–234 exposes driver listing, online/offline state, location updates, booking creation/listing, offers, acceptance, decline and status updates without authentication dependencies. Lines 234–314 additionally expose showroom, bus, trip and event create/read/state-transition endpoints with database access but no identity or role dependency. The API includes driver latitude/longitude, staff trip/event and booking data. Compose publishes the backend port at line 44.
 - **Impact / affected assets:** A network-reachable caller can enumerate driver/location data, impersonate driver state, create or manipulate bookings, and corrupt transport dispatch state. Even if this is a field POC, it must not be reachable from untrusted networks or hold real staff/location data without identity controls.
 - **Mapping:** CWE-306, CWE-862; OWASP ASVS 5.0 V2 Authentication, V4 Access Control and V13 API.
 - **Remediation:** Keep POC endpoints on a trusted isolated network until implementation; add authenticated driver/device identity and operator/admin roles; enforce per-driver ownership and booking-state authorization; add rate limits, audit and data minimization.
