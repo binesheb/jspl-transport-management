@@ -1,6 +1,6 @@
 # jspl-transport-management — Implementation Roadmap
 
-**Canonical roadmap** · Baseline date: 2026-12-14 · State: **NOT ASSESSED**
+**Canonical roadmap** · Baseline date: 2026-12-14 · State: **IN PROGRESS — P0 security blocker identified**
 
 Repository: `binesheb/jspl-transport-management`. Confirm project purpose, users, supported platforms, data sensitivity, integrations, constraints and lifecycle from committed evidence; do not invent scope or mark untested work complete.
 
@@ -81,3 +81,13 @@ Safe documentation-only changes are allowed. Production, credentials, personal d
 | Date | Result |
 |---|---|
 | 2026-12-14 | Standard roadmap baseline created; project-specific state remains NOT ASSESSED pending evidence-based review |
+
+
+## Evidence-based security findings — 2026-12-14
+
+| ID | Severity | Finding | Evidence | Status | Tracking |
+|---|---|---|---|---|---|
+| TRANSPORT-SEC-001 | P0 | Unauthenticated API and anonymous MQTT | deployment/mosquitto/mosquitto.conf enables allow_anonymous true on 0.0.0.0:1883; docker-compose publishes MQTT/API/dashboard ports on host interfaces; backend/app/main.py exposes driver/location/booking operations without auth dependencies and wildcard CORS. | OPEN — no fix claimed | https://github.com/binesheb/jspl-transport-management/issues/17 |
+
+### Required release gate
+Do not use real employee/customer data, production credentials, or public network exposure until this finding is remediated and verified with negative tests, network checks, and CI evidence. See the linked issue for required remediation and acceptance criteria.
