@@ -91,3 +91,11 @@ Safe documentation-only changes are allowed. Production, credentials, personal d
 
 ### Required release gate
 Do not use real employee/customer data, production credentials, or public network exposure until this finding is remediated and verified with negative tests, network checks, and CI evidence. See the linked issue for required remediation and acceptance criteria.
+
+
+## CI verification update — 2026-12-14
+
+- Security configuration checks passed on PR #18 head commit `0e928577694a6fcc59c602ca0082e5ae754ad431` ([run 49338368995](https://github.com/binesheb/jspl-transport-management/actions/runs/49338368995)).
+- Arduino IDE build passed ([run 49338368965](https://github.com/binesheb/jspl-transport-management/actions/runs/49338368965)).
+- ESP32 firmware build failed ([run 49338368964](https://github.com/binesheb/jspl-transport-management/actions/runs/49338368964)): PlatformIO resolved Espressif32 9.0.0 / Arduino framework 4.0.0, where `mbedtls/sha256.h` is missing for `src/ota.cpp`. Fix toolchain/API compatibility and rerun target-board build.
+- The loopback/private-network Compose boundary is only a partial mitigation. Issue #17's API auth/RBAC and MQTT credential/ACL requirements remain P0 and open; no production deployment approval.
