@@ -99,3 +99,8 @@ Do not use real employee/customer data, production credentials, or public networ
 - Arduino IDE build passed ([run 49338368965](https://github.com/binesheb/jspl-transport-management/actions/runs/49338368965)).
 - ESP32 firmware build failed ([run 49338368964](https://github.com/binesheb/jspl-transport-management/actions/runs/49338368964)): PlatformIO resolved Espressif32 9.0.0 / Arduino framework 4.0.0, where `mbedtls/sha256.h` is missing for `src/ota.cpp`. Fix toolchain/API compatibility and rerun target-board build.
 - The loopback/private-network Compose boundary is only a partial mitigation. Issue #17's API auth/RBAC and MQTT credential/ACL requirements remain P0 and open; no production deployment approval.
+
+
+## Security remediation register
+
+See the canonical [Security Remediation Roadmap](SECURITY-REMEDIATION-ROADMAP.md) for TRANSPORT-SEC-001 through TRANSPORT-SEC-003. These remain OPEN; do not deploy the POC API, anonymous MQTT broker or insecure OTA path to untrusted networks or production devices.
