@@ -1,0 +1,34 @@
+# JSPL Transport Management — Security Remediation Roadmap
+
+**Review date:** 2026-12-14  
+**Scope:** Default-branch backend, Compose/MQTT deployment, ESP32 OTA source and release workflow. No live deployment, broker, device or network was tested. This is not a certification or penetration-test report.
+
+## TRANSPORT-SEC-001 — High — POC API exposes driver location and booking operations without authentication
+- **Status:** OPEN
+- **Confidence:** High.
+- **Evidence:** `backend/app/main.py` lines 83–234 exposes driver listing, online/offline state, location updates, booking creation/listing, offers, acceptance, decline and status updates without authentication dependencies. The API includes driver latitude/longitude and booking data. Compose publishes the backend port at line 44.
+- **Impact / affected assets:** A network-reachable caller can enumerate driver/location data, impersonate driver state, create or manipulate bookings, and corrupt transport dispatch state. Even if this is a field POC, it must not be reachable from untrusted networks or hold real staff/location data without identity controls.
+- **Mapping:** CWE-306, CWE-862; OWASP ASVS 5.0 V2 Authentication, V4 Access Control and V13 API.
+- **Remediation:** Keep POC endpoints on a trusted isolated network until implementation; add authenticated driver/device identity and operator/admin roles; enforce per-driver ownership and booking-state authorization; add rate limits, audit and data minimization.
+- **Verification:** unauthenticated requests return 401/403; one driver cannot update another driver's location or booking; operator-only reads are role checked; replay and invalid state transitions are rejected; no real location data is used before approval.
+
+## TRANSPORT-SEC-002 — High — MQTT broker permits anonymous access on all interfaces
+- **Status:** OPEN
+- **Confidence:** High.
+- **Evidence:** `deployment/mosquitto/mosquitto.conf` contains `listener 1883 0.0.0.0` and `allow_anonymous true`; `docker-compose.yml` publishes `1883:1883` at line 21.
+- **Impact / affected assets:** Any network client that can reach the published broker may subscribe to or publish transport/device messages, depending on topic permissions. This can disclose device telemetry or inject false state/events.
+- **Mapping:** CWE-306, CWE-284; applicable CIS Docker/network and Eclipse Mosquitto hardening guidance.
+- **Remediation:** Disable anonymous access; provision unique credentials or client certificates; define topic ACLs by device/site/role; use TLS or a trusted private overlay; bind and firewall to approved networks only.
+- **Verification:** anonymous connect and publish/subscribe fail; a device can access only its assigned topics; revoked credentials stop working; packet capture confirms encrypted traffic outside isolated development.
+
+## TRANSPORT-SEC-003 — High — ESP32 OTA disables TLS certificate verification and trusts a same-origin checksum
+- **Status:** OPEN
+- **Confidence:** High.
+- **Evidence:** `firmware/esp32-minimal/src/ota.cpp` lines 50 and 88 call `WiFiClientSecure::setInsecure()` for manifest/checksum and firmware requests. Lines 157–162 fetch a SHA-256 checksum from the same GitHub release origin as the firmware and use it for integrity comparison; no independent publisher signature is verified in this path.
+- **Impact / affected assets:** A network attacker able to intercept traffic can impersonate the release source or alter firmware and checksum together. Successful compromise could execute attacker-controlled firmware on deployed gate/transport devices.
+- **Mapping:** CWE-295, CWE-494; NIST SSDF PW.4; SLSA artifact integrity/provenance and ESP32 vendor OTA security guidance.
+- **Remediation:** Replace insecure TLS with CA validation or a carefully managed pinning strategy; authenticate a signed manifest using an embedded public key; verify firmware digest only after signature verification; define signing-key rotation, anti-rollback, boot health confirmation and recovery.
+- **Verification:** invalid TLS chain, modified manifest, altered firmware, unknown signature, replay/downgrade and interrupted update tests all fail closed; valid signed firmware installs and health confirmation succeeds.
+
+## Review limitations
+No source tests were executed, no broker or device was connected, and no live host firewall was inspected. POC/development status does not make public exposure safe. Keep all three findings OPEN until evidence-backed remediation is tested.
