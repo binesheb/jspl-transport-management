@@ -104,3 +104,20 @@ Do not use real employee/customer data, production credentials, or public networ
 ## Security remediation register
 
 See the canonical [Security Remediation Roadmap](SECURITY-REMEDIATION-ROADMAP.md) for TRANSPORT-SEC-001 through TRANSPORT-SEC-003. These remain OPEN; do not deploy the POC API, anonymous MQTT broker or insecure OTA path to untrusted networks or production devices.
+
+
+## Audit refresh — 2026-12-15
+
+Targeted default-branch review inspected the PRD, README, architecture, canonical security roadmap, FastAPI backend entry point/config/MQTT publisher, tests, dependency list, Dockerfiles/Compose, Mosquitto configuration, ESP32 OTA implementation, CI workflows and bootstrap script. Findings TRANSPORT-SEC-001 through TRANSPORT-SEC-003 were re-confirmed; TRANSPORT-SEC-004 was added for shell interpolation of workflow_dispatch input in `.github/workflows/esp32-release.yml`. See [Security Remediation Roadmap](SECURITY-REMEDIATION-ROADMAP.md) for evidence and acceptance tests.
+
+### Additional delivery observations
+- Backend tests exist (`backend/tests/test_field_poc.py`, `test_health.py`) and a backend test workflow exists; this review did not execute them.
+- The backend test workflow grants `contents: read`, but `actions/setup-python@v5` is tag-pinned rather than full-SHA pinned; record as supply-chain hardening work, not a confirmed compromise.
+- The ESP32 release workflow uses `contents: write` at job scope and a tag reference for `arduino/setup-arduino-cli@v2`; review pinning and permission minimization before production release.
+- `.env.example` intentionally contains a placeholder password. It is not proof of a live secret, but must never be used unchanged; `backend/app/config.py` also has a development fallback database URL. Production configuration must fail closed.
+- Existing docs describe the first gate counter as local/offline-first, while cloud-connected fleet dispatch is a later phase. Keep those lifecycle boundaries explicit and do not treat the cloud platform as production-ready based on the pilot documentation.
+
+### Release blockers
+The API has no visible authentication/authorization dependency on the inspected driver, booking, showroom, bus, trip and event operations; MQTT allows anonymous access; and the OTA transport does not authenticate the TLS peer or publisher. Keep the release gate closed for real staff/location data and untrusted network exposure until all four security findings are remediated and their negative tests pass.
+
+No code or deployment changes were made. No tests/scans were run. No finding is VERIFIED.
