@@ -46,3 +46,45 @@ No source tests were executed, no broker or device was connected, and no live ho
 
 ## Review update — 2026-12-15
 The default-branch review reconfirmed TRANSPORT-SEC-001 and -002 in `backend/app/main.py`, `docker-compose.yml` and `deployment/mosquitto/mosquitto.conf`. It also reconfirmed TRANSPORT-SEC-003 in `firmware/esp32-minimal/src/ota.cpp`: `WiFiClientSecure::setInsecure()` is used for manifest and firmware downloads, and the checksum is fetched from the same release origin without a publisher signature. The firmware release workflow exposes the additional TRANSPORT-SEC-004 finding above. No tests, broker, live host, or device were executed during this review. All four findings remain OPEN.
+
+
+## Reassessment — 2026-12-15 (default branch)
+
+The following existing findings were rechecked against current source and remain **OPEN**: TRANSPORT-SEC-001 (unauthenticated API), TRANSPORT-SEC-002 (anonymous MQTT), TRANSPORT-SEC-003 (OTA TLS/signature trust), and TRANSPORT-SEC-004 (workflow_dispatch shell interpolation). No remediation or closure is claimed.
+
+### TRANSPORT-SEC-005 — Critical — Firmware ships shared default AP password and administrator PIN
+
+- **Status:** OPEN
+- **Confidence:** High
+- **Evidence:** `firmware/esp32-minimal/src/config.h` defines `DEFAULT_AP_PASSWORD[] = "jsplgate1"`; `firmware/esp32-minimal/src/settings.cpp` initializes `gConfig.adminPin = "binesheb@16"`. `firmware/esp32-minimal/src/main.cpp` starts the AP with the shared compile-time password and uses `adminPinOK()` to gate settings save and counter reset. The OTA network-save and manual OTA-check handlers in `firmware/esp32-minimal/src/ota.cpp` use the same configured PIN.
+- **Impact / affected assets:** Devices using the shipped defaults have predictable shared local-network credentials. A person within AP range who knows the repository defaults may access protected configuration/reset and OTA-trigger endpoints. The AP password is also not unique per device. This is especially material for devices holding showroom, Wi-Fi and operational configuration.
+- **Mapping:** CWE-798 (Use of Hard-coded Credentials), CWE-521 (Weak Password Requirements), NIST SSDF PW.5; applicable ESP32 device provisioning guidance.
+- **Remediation:** Remove usable fleet-wide defaults. Require a per-device, high-entropy bootstrap secret or physical/on-device enrollment; force unique administrator credential setup before enabling configuration/OTA routes; rate-limit and delay failed authentication; avoid logging credentials; provide a safe recovery/reset process that requires physical presence or authenticated owner workflow. Rotate defaults on any already deployed pilot devices through an approved device maintenance plan.
+- **Verification:** Fresh devices do not share a known AP password or admin PIN; unauthenticated/default-credential attempts cannot read or modify protected settings; per-device credential isolation and brute-force throttling are tested; recovery requires the documented physical/owner-controlled process.
+- **Residual risk:** Existing deployed devices may still retain shared defaults until individually inventoried and securely re-provisioned. Do not claim remediation from source changes alone.
+
+### TRANSPORT-SEC-006 — High — Unauthenticated settings page discloses stored Wi-Fi password
+
+- **Status:** OPEN
+- **Confidence:** High
+- **Evidence:** `firmware/esp32-minimal/src/main.cpp`: `settingsPage()` includes `<input name='pass' type='password' value='...'>` populated from `settings().wifiPassword`; `/settings` is registered as an unrestricted HTTP GET in `setupWebServer()`. The page therefore embeds the stored Wi-Fi passphrase in its HTML response without first checking the administrator PIN. The password input type only masks visual rendering; it does not conceal the value in the response.
+- **Impact / affected assets:** Any client able to reach the device's web server can request `/settings` and retrieve the configured JSPL IoT Wi-Fi password, potentially exposing the wider IoT network and other connected devices.
+- **Mapping:** CWE-200 (Exposure of Sensitive Information to Unauthorized Actor), CWE-522, OWASP ASVS V4/V8 and OWASP sensitive-data guidance.
+- **Remediation:** Never repopulate secret fields in HTML. Render an empty password input and preserve the current secret unless an authorized user explicitly supplies a replacement. Require authentication for sensitive settings views and mutations; use a per-device authorization mechanism, rate limiting and non-cacheable responses. Review all generated pages and logs for secret disclosure.
+- **Verification:** Unauthenticated `GET /settings` is denied or reveals no secret; authorized page HTML contains no stored passphrase; submitting an empty password leaves the existing secret unchanged; response caching and logs do not retain secrets.
+- **Residual risk:** Wi-Fi credentials already disclosed to anyone who could access the settings page should be considered potentially exposed; rotation requires an owner-approved device/network change plan.
+
+### TRANSPORT-SEC-007 — High — POC Compose publishes database/cache ports and uses a weak fallback database password
+
+- **Status:** OPEN
+- **Confidence:** High
+- **Evidence:** `docker-compose.poc.yml` sets `POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}` and publishes PostgreSQL `5432` and Redis `6379` using host port mappings. It also publishes API and dashboard ports. No Redis authentication is configured in the inspected file.
+- **Impact / affected assets:** An operator who starts the POC Compose file without overriding defaults may run PostgreSQL with a known password and expose database/cache services on host interfaces. This can expose transport, employee and location data or permit state manipulation if the host is reachable from an untrusted network.
+- **Mapping:** CWE-798, CWE-284, CWE-668; CIS Docker/network hardening and PostgreSQL/Redis vendor hardening guidance.
+- **Remediation:** Remove weak fallback credentials and fail startup when required secrets are absent; do not publish database/Redis ports by default; use an internal-only network and authenticated service access; bind any deliberate developer access to loopback; separate POC fixtures from real employee/location data; document firewall and reverse-proxy assumptions.
+- **Verification:** Compose configuration fails closed when secrets are missing; effective rendered configuration has no public database/cache bindings; unauthenticated Redis access is unavailable; external network tests cannot reach data services; POC uses synthetic data only.
+- **Residual risk:** Existing operator-created deployments may still use the fallback or published ports. Runtime exposure is NOT ASSESSED until hosts and effective Compose configurations are inspected.
+
+### Reassessment boundary
+
+The default-branch files were fetched and reviewed, but no firmware or backend tests were run, no ESP32 device or broker was connected, and no live firewall/host was inspected. All seven findings remain OPEN. This register is evidence-based source review, not a penetration test or compliance certification.
