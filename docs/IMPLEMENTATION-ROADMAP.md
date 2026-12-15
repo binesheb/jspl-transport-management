@@ -163,3 +163,8 @@ Detailed evidence, impact, CWE mappings, remediation, verification criteria and 
 ### Verification and limits
 
 No code, firmware, workflow, Compose, broker, device or production configuration was changed. No tests/builds/scans were executed, no live host/device/network was accessed, and no credential rotation was performed. The source findings are confirmed; runtime reachability and deployed-device exposure remain NOT ASSESSED. No finding is VERIFIED and production remains blocked pending the P0 gates.
+
+
+### Finding traceability index (canonical security register)
+
+All current security findings are tracked in [SECURITY-REMEDIATION-ROADMAP.md](SECURITY-REMEDIATION-ROADMAP.md): TRANSPORT-SEC-001 (API identity/authorization), TRANSPORT-SEC-002 (anonymous MQTT), TRANSPORT-SEC-003 (OTA TLS and publisher authenticity), TRANSPORT-SEC-004 (release workflow shell injection), TRANSPORT-SEC-005 (shared device credentials), TRANSPORT-SEC-006 (Wi-Fi secret disclosure in settings HTML), and TRANSPORT-SEC-007 (POC database/cache exposure and weak fallback secret). Each remains OPEN. The P0/P1 tasks above are the implementation work items; acceptance tests and residual risks are specified in the canonical security register.
