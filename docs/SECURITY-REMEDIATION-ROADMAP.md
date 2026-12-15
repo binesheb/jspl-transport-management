@@ -32,3 +32,17 @@
 
 ## Review limitations
 No source tests were executed, no broker or device was connected, and no live host firewall was inspected. POC/development status does not make public exposure safe. Keep all three findings OPEN until evidence-backed remediation is tested.
+
+
+## TRANSPORT-SEC-004 — High — Workflow-dispatch input is interpolated into a shell script
+- **Status:** OPEN
+- **Confidence:** High.
+- **Evidence:** `.github/workflows/esp32-release.yml`, step “Resolve release version”, assigns `VERSION="${{ inputs.version }}"` directly inside a Bash `run:` block. The expression is expanded into the generated shell script before execution. The subsequent SemVer regular-expression check occurs after shell parsing and therefore does not prevent shell metacharacters in the supplied value from being interpreted.
+- **Impact / affected assets:** A user able to dispatch this workflow may be able to execute unintended commands in the release runner. The workflow later has `contents: write` permission and publishes firmware releases, increasing the impact to repository release integrity.
+- **Mapping:** CWE-78 (OS Command Injection), CWE-1167 (improper execution of commands), OWASP Top 10 A03:2021 Injection; NIST SSDF PW.7/PW.8; GitHub Actions secure-use guidance.
+- **Remediation:** Pass the input through a step-level environment variable (for example `VERSION_INPUT: ${{ inputs.version }}`) and read it via quoted environment access in Bash; validate strictly before use. Keep the release job's write token unavailable to unrelated steps where practical, and pin third-party actions to reviewed full commit SHAs.
+- **Verification:** Add workflow validation/static checks; exercise valid and hostile version strings (quotes, command substitutions, semicolons, newlines) in a safe test harness; demonstrate no extra command executes; verify the resulting tag/version is strictly SemVer and release permissions are scoped to the publishing step/job.
+- **Residual risk:** Release workflow remains a privileged software-supply-chain boundary until corrected and tested.
+
+## Review update — 2026-12-15
+The default-branch review reconfirmed TRANSPORT-SEC-001 and -002 in `backend/app/main.py`, `docker-compose.yml` and `deployment/mosquitto/mosquitto.conf`. It also reconfirmed TRANSPORT-SEC-003 in `firmware/esp32-minimal/src/ota.cpp`: `WiFiClientSecure::setInsecure()` is used for manifest and firmware downloads, and the checksum is fetched from the same release origin without a publisher signature. The firmware release workflow exposes the additional TRANSPORT-SEC-004 finding above. No tests, broker, live host, or device were executed during this review. All four findings remain OPEN.
