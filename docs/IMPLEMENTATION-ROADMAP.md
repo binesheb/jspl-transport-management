@@ -121,3 +121,45 @@ Targeted default-branch review inspected the PRD, README, architecture, canonica
 The API has no visible authentication/authorization dependency on the inspected driver, booking, showroom, bus, trip and event operations; MQTT allows anonymous access; and the OTA transport does not authenticate the TLS peer or publisher. Keep the release gate closed for real staff/location data and untrusted network exposure until all four security findings are remediated and their negative tests pass.
 
 No code or deployment changes were made. No tests/scans were run. No finding is VERIFIED.
+
+
+## Default-branch reassessment — 2026-12-15
+
+### Scope and evidence inspected
+
+The complete recursive tree contained 95 entries and was not truncated. This review retrieved and inspected the canonical implementation/security roadmaps, PRD, architecture, README, FastAPI entry point/config/database/MQTT publisher, requirements, production and POC Compose files, Mosquitto configuration, ESP32 main/settings/OTA source, and backend/firmware/release workflows. The mobile app, dashboard internals, SQL schema, field test procedures, and full firmware build output were not exhaustively inspected in this cycle.
+
+The PRD describes a broader Jayalakshmi DRIVE booking/dispatch platform for Android/iOS/web, while the README's current milestone is a standalone Palarivattom staff-readiness counter with cloud synchronization as a later phase. The architecture document describes the intended future platform. This phased distinction must remain explicit in release scope and must not be mistaken for implemented production functionality.
+
+### Reconfirmed security findings
+
+The existing canonical security register contains TRANSPORT-SEC-001 through -004. All four remain **OPEN**:
+- API driver/location/booking/showroom/trip/event operations have no visible authentication or authorization dependencies in `backend/app/main.py`.
+- Mosquitto allows anonymous access on `0.0.0.0:1883`; Compose publishes port 1883.
+- ESP32 OTA uses `WiFiClientSecure::setInsecure()` for manifest and firmware requests and trusts a checksum from the same release origin without independent publisher signature verification.
+- Release workflow interpolates `inputs.version` directly into a Bash script before validating SemVer.
+
+### New findings added to canonical security register
+
+| ID | Severity | Status | Summary |
+|---|---|---|---|
+| TRANSPORT-SEC-005 | Critical | OPEN | Shared default ESP32 AP password and administrator PIN are compiled into firmware defaults. |
+| TRANSPORT-SEC-006 | High | OPEN | Unauthenticated `GET /settings` embeds the stored Wi-Fi password in an HTML password input value; input masking does not protect the response source. |
+| TRANSPORT-SEC-007 | High | OPEN | POC Compose uses fallback PostgreSQL password `change-me`, publishes PostgreSQL and Redis ports, and does not configure Redis authentication in the inspected file. |
+
+Detailed evidence, impact, CWE mappings, remediation, verification criteria and residual risks are recorded in [SECURITY-REMEDIATION-ROADMAP.md](SECURITY-REMEDIATION-ROADMAP.md).
+
+### Prioritized release tasks
+
+1. **P0 — Containment:** keep API, anonymous MQTT, POC database/cache and device configuration interfaces off untrusted networks; prohibit real employee/location data until access control is verified.
+2. **P0 — Device credential remediation:** eliminate shared AP/admin defaults and prevent unauthenticated settings-page secret disclosure; define a safe migration for pilot devices.
+3. **P0 — API and broker identity:** implement device/user identity, role/site authorization, Mosquitto credentials/certificates and topic ACLs; add negative tests.
+4. **P0 — OTA trust:** enforce TLS certificate validation, signed manifest verification, anti-rollback and post-boot health confirmation.
+5. **P0 — Release workflow:** pass workflow input through an environment variable, validate safely, pin third-party actions and narrow write-token exposure.
+6. **P1 — POC network isolation:** remove weak Compose defaults and database/cache host publication; verify rendered configuration and host reachability.
+7. **P1 — Firmware/build reproducibility:** resolve the previously recorded PlatformIO/mbedTLS compatibility failure, pin the toolchain and execute Arduino/PlatformIO builds on supported targets.
+8. **P1 — Operational assurance:** define synthetic-only POC data, event retention, backup/restore, device recovery, MQTT observability and incident procedures.
+
+### Verification and limits
+
+No code, firmware, workflow, Compose, broker, device or production configuration was changed. No tests/builds/scans were executed, no live host/device/network was accessed, and no credential rotation was performed. The source findings are confirmed; runtime reachability and deployed-device exposure remain NOT ASSESSED. No finding is VERIFIED and production remains blocked pending the P0 gates.
