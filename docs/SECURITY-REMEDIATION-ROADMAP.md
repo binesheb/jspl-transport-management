@@ -88,3 +88,12 @@ The following existing findings were rechecked against current source and remain
 ### Reassessment boundary
 
 The default-branch files were fetched and reviewed, but no firmware or backend tests were run, no ESP32 device or broker was connected, and no live firewall/host was inspected. All seven findings remain OPEN. This register is evidence-based source review, not a penetration test or compliance certification.
+
+
+## Reassessment — 2026-12-16 (default branch)
+
+Directly re-fetched current default-branch evidence for TRANSPORT-SEC-001 through TRANSPORT-SEC-007. All seven remain OPEN; no remediation or closure is claimed. Current evidence and limitations are recorded in the canonical Implementation Roadmap, section “Audit refresh — 2026-12-16”.
+
+Reconfirmed: anonymous Mosquitto listener on 0.0.0.0:1883; unauthenticated FastAPI routes and 0.0.0.0 backend default; OTA certificate verification disabled and same-origin checksum trust; workflow_dispatch shell interpolation in a write-capable release workflow; shared ESP32 AP/admin defaults; unauthenticated /settings response embedding the stored Wi-Fi password; and POC Compose fallback database password plus host-published PostgreSQL/Redis ports.
+
+No tests, live network, broker, physical device, production host, secret scan or backup restore were executed. No code or infrastructure was changed. All findings remain OPEN.
