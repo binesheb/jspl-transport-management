@@ -168,3 +168,26 @@ No code, firmware, workflow, Compose, broker, device or production configuration
 ### Finding traceability index (canonical security register)
 
 All current security findings are tracked in [SECURITY-REMEDIATION-ROADMAP.md](SECURITY-REMEDIATION-ROADMAP.md): TRANSPORT-SEC-001 (API identity/authorization), TRANSPORT-SEC-002 (anonymous MQTT), TRANSPORT-SEC-003 (OTA TLS and publisher authenticity), TRANSPORT-SEC-004 (release workflow shell injection), TRANSPORT-SEC-005 (shared device credentials), TRANSPORT-SEC-006 (Wi-Fi secret disclosure in settings HTML), and TRANSPORT-SEC-007 (POC database/cache exposure and weak fallback secret). Each remains OPEN. The P0/P1 tasks above are the implementation work items; acceptance tests and residual risks are specified in the canonical security register.
+
+
+## Audit refresh — 2026-12-16 (default branch)
+
+**Scope inspected:** canonical implementation roadmap, canonical security register, Compose deployment, Mosquitto configuration, FastAPI application/configuration/MQTT publisher, ESP32 gate firmware settings and OTA implementation, POC Compose file, and ESP32 release workflow. No root README.md was found at the queried path. No full recursive tree API was available in this audit; unqueried files remain NOT ASSESSED. No tests, broker, device, live host or production network were executed.
+
+### Reassessment of existing findings
+
+- **TRANSPORT-SEC-001 — OPEN, reconfirmed:** backend/app/main.py defines POC driver, location and booking routes and showroom/bus/trip/event routes without visible authentication dependencies; wildcard CORS is configured. docker-compose.yml publishes the API port without explicit loopback binding. The backend binds 0.0.0.0 by default in backend/app/config.py. Production reachability remains NOT ASSESSED.
+- **TRANSPORT-SEC-002 — OPEN, reconfirmed:** deployment/mosquitto/mosquitto.conf contains listener 1883 0.0.0.0 and allow_anonymous true; docker-compose.yml publishes 1883:1883. backend/app/mqtt.py only configures username/password when a username is provided and has no TLS setup in the inspected publisher.
+- **TRANSPORT-SEC-003 — OPEN, reconfirmed:** firmware/esp32-minimal/src/ota.cpp calls WiFiClientSecure::setInsecure() for manifest and firmware requests. SHA-256 is downloaded from the same GitHub release origin; no independent publisher signature is verified in this implementation. The stream wait loop also needs a bounded-stall device test.
+- **TRANSPORT-SEC-004 — OPEN, reconfirmed:** .github/workflows/esp32-release.yml interpolates workflow_dispatch input directly into a Bash run block before the later SemVer check. The release workflow has contents: write. Pass input through a step environment variable and quoted shell expansion; validate hostile inputs in a safe harness.
+- **TRANSPORT-SEC-005 — OPEN, reconfirmed:** firmware/esp32-minimal/src/config.h contains DEFAULT_AP_PASSWORD jsplgate1; firmware/esp32-minimal/src/settings.cpp sets default adminPin to binesheb@16; main.cpp starts the AP with the compile-time default.
+- **TRANSPORT-SEC-006 — OPEN, reconfirmed:** firmware/esp32-minimal/src/main.cpp settingsPage() embeds settings().wifiPassword into an HTML password input. The /settings GET route is registered without authentication. Input type=password masks display only; the stored value is present in response HTML.
+- **TRANSPORT-SEC-007 — OPEN, reconfirmed:** docker-compose.poc.yml uses POSTGRES_PASSWORD fallback change-me and publishes PostgreSQL 5432 and Redis 6379 without explicit loopback binding; Redis is configured without authentication in this file.
+
+### Current release decision
+
+All seven findings remain OPEN. Do not use real employee/customer/location data, production credentials, public broker/API exposure or deployed gate devices until applicable remediation and negative tests are complete. POC labels do not establish a safe network boundary. Existing documentation reports a firmware build failure on a prior CI run; this audit did not rerun that build.
+
+### Verification boundary
+
+No code or infrastructure was changed. No tests, SCA/secret/license scans, broker/device tests, live firewall inspection, OTA signature tests or backup restoration were performed. No finding is VERIFIED. Automated source review only; human reviewer not assigned.
