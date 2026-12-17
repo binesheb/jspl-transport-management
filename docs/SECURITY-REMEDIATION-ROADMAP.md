@@ -97,3 +97,28 @@ Directly re-fetched current default-branch evidence for TRANSPORT-SEC-001 throug
 Reconfirmed: anonymous Mosquitto listener on 0.0.0.0:1883; unauthenticated FastAPI routes and 0.0.0.0 backend default; OTA certificate verification disabled and same-origin checksum trust; workflow_dispatch shell interpolation in a write-capable release workflow; shared ESP32 AP/admin defaults; unauthenticated /settings response embedding the stored Wi-Fi password; and POC Compose fallback database password plus host-published PostgreSQL/Redis ports.
 
 No tests, live network, broker, physical device, production host, secret scan or backup restore were executed. No code or infrastructure was changed. All findings remain OPEN.
+
+
+## Fresh source recheck — 2026-12-18
+
+The following default-branch source files were retrieved again during this audit. Existing finding IDs and statuses are preserved; no remediation or runtime verification is claimed.
+
+### TRANSPORT-SEC-001 — High — unauthenticated transport POC API
+- **Status:** OPEN; re-confirmed.
+- **Evidence:** `backend/app/main.py`, blob `e47171dcb5c9c91f0934b87db1ed3a0463493e54`. The retrieved source defines driver online/offline/location, booking create/list/get/offer/accept/decline/status operations without FastAPI authentication dependencies. CORS permits all origins. The file continues with showroom/bus/trip/event operations; full endpoint-by-endpoint authorization verification remains required.
+- **Impact:** Untrusted network clients may read or alter driver/location and dispatch POC state if the service is reachable.
+- **Verification required:** unauthenticated requests denied; driver-to-driver object access denied; operator roles enforced; no real staff/location data until approval; network boundary tested.
+
+### TRANSPORT-SEC-002 — High — anonymous MQTT broker
+- **Status:** OPEN; re-confirmed.
+- **Evidence:** `deployment/mosquitto/mosquitto.conf`, blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`, contains `listener 1883 0.0.0.0` and `allow_anonymous true`.
+- **Impact:** Reachable clients may connect and publish/subscribe to transport topics, subject to broker topic behavior.
+- **Verification required:** anonymous access fails; per-device credentials and topic ACLs work; revoked identities fail; encrypted transport and approved bind/firewall rules are demonstrated.
+
+### TRANSPORT-SEC-003 — High — OTA TLS verification disabled and checksum shares firmware origin
+- **Status:** OPEN; re-confirmed.
+- **Evidence:** `firmware/esp32-minimal/src/ota.cpp`, blob `8096f43b5379569460b7ba93e41f5700cf5b6ddb`, calls `WiFiClientSecure::setInsecure()` in both manifest/checksum retrieval and firmware download paths. The expected SHA-256 is fetched from the same GitHub release origin as the firmware; no independent publisher signature verification is present in this inspected path.
+- **Impact:** An attacker able to intercept or substitute the release origin response may replace both firmware and checksum. Device compromise can affect gate/transport operations.
+- **Verification required:** invalid TLS chain, modified manifest/image, unknown signing key, downgrade/replay and interrupted update all fail closed; valid signed firmware passes on each supported board.
+
+No broker, device, live host, firewall, firmware build or OTA test was executed. No production configuration or device was changed. Findings remain OPEN.
