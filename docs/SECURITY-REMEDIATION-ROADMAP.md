@@ -153,3 +153,9 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - **TRANSPORT-SEC-003 remains OPEN — High.** Fresh retrieval of `firmware/esp32-minimal/src/ota.cpp`, blob `8096f43b5379569460b7ba93e41f5700cf5b6ddb`, confirms `client.setInsecure()` at lines 50 and 88. TLS peer verification is disabled in these client paths. A checksum from the same untrusted origin does not authenticate firmware. Require trusted TLS and a signed firmware manifest/image verified against an embedded trust anchor, plus anti-rollback and recovery tests.
 - **TRANSPORT-SEC-006 requires direct follow-up.** The OTA source renders a Wi-Fi password field at line 169; effective authorization and whether stored credentials are returned to an unauthenticated caller were not established. Runtime disclosure remains NOT ASSESSED until route guards and rendered response are inspected.
 - No broker, network, device or production configuration was changed. No firmware was built or flashed; no tests were run. No finding is VERIFIED.
+
+## Audit evidence refresh — 2026-12-19
+
+- Current default-branch `deployment/mosquitto/mosquitto.conf` blob: `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`.
+- The retrieved configuration binds listener 1883 to `0.0.0.0`, sets `allow_anonymous true`, and disables persistence. This is a configuration finding; actual routing/firewall reachability was not tested.
+- Keep authentication, topic ACL, TLS, persistence/retention and network-boundary tasks OPEN until configuration and negative connection tests are evidenced. No broker configuration was changed.
