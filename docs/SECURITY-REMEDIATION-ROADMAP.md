@@ -146,3 +146,10 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - **Evidence:** `firmware/esp32-minimal/src/ota.cpp`, blob `8096f43b5379569460b7ba93e41f5700cf5b6ddb`, downloads firmware metadata/checksum from the release origin and checks a SHA-256 digest. A digest fetched from the same origin does not authenticate the publisher or prevent a compromised origin from replacing both artifacts.
 - **Verification:** Verify a signed manifest/image against a public key anchored in firmware; reject invalid signatures, altered images, wrong device/product, expired or downgraded versions; test interrupted update and recovery.
 - **Residual risk:** Physical-device bootloader/secure-boot capability and recovery behavior remain NOT ASSESSED.
+
+## Evidence refresh — 2026-12-18 13:24 IST
+
+- **TRANSPORT-SEC-002 remains OPEN — High.** Fresh retrieval of `deployment/mosquitto/mosquitto.conf`, blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`, confirms `allow_anonymous true` at line 2. Require broker authentication, per-device identities/ACLs, TLS where supported, and tests proving anonymous and cross-device publish/subscribe attempts are denied.
+- **TRANSPORT-SEC-003 remains OPEN — High.** Fresh retrieval of `firmware/esp32-minimal/src/ota.cpp`, blob `8096f43b5379569460b7ba93e41f5700cf5b6ddb`, confirms `client.setInsecure()` at lines 50 and 88. TLS peer verification is disabled in these client paths. A checksum from the same untrusted origin does not authenticate firmware. Require trusted TLS and a signed firmware manifest/image verified against an embedded trust anchor, plus anti-rollback and recovery tests.
+- **TRANSPORT-SEC-006 requires direct follow-up.** The OTA source renders a Wi-Fi password field at line 169; effective authorization and whether stored credentials are returned to an unauthenticated caller were not established. Runtime disclosure remains NOT ASSESSED until route guards and rendered response are inspected.
+- No broker, network, device or production configuration was changed. No firmware was built or flashed; no tests were run. No finding is VERIFIED.
