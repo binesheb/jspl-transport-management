@@ -122,3 +122,27 @@ The following default-branch source files were retrieved again during this audit
 - **Verification required:** invalid TLS chain, modified manifest/image, unknown signing key, downgrade/replay and interrupted update all fail closed; valid signed firmware passes on each supported board.
 
 No broker, device, live host, firewall, firmware build or OTA test was executed. No production configuration or device was changed. Findings remain OPEN.
+
+
+## Evidence recheck — 2026-12-18
+
+Fresh default-branch retrieval reconfirmed the following source-level conditions. No live API, broker, deployment, network or ESP32 device was tested.
+
+### TRANSPORT-SEC-001 — API authorization
+
+- **Status:** OPEN.
+- **Evidence:** `backend/app/main.py`, blob `e47171dcb5c9c91f0934b87db1ed3a0463493e54`, contains database-backed driver, booking, showroom, bus, trip and event handlers (including lines 235–315) with `Depends(get_db)`; the inspected handler signatures do not include an identity/role dependency.
+- **Verification:** Anonymous requests to every data and state-changing route fail closed; role and object-scope tests cover driver, booking, trip and event resources.
+
+### TRANSPORT-SEC-002 — Anonymous MQTT
+
+- **Status:** OPEN.
+- **Evidence:** `deployment/mosquitto/mosquitto.conf`, blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`, line 2 sets `allow_anonymous true`.
+- **Verification:** Anonymous publish/subscribe is rejected; unique identities and topic ACLs are tested for each device/service role.
+
+### TRANSPORT-SEC-003 — Firmware OTA authenticity
+
+- **Status:** OPEN.
+- **Evidence:** `firmware/esp32-minimal/src/ota.cpp`, blob `8096f43b5379569460b7ba93e41f5700cf5b6ddb`, downloads firmware metadata/checksum from the release origin and checks a SHA-256 digest. A digest fetched from the same origin does not authenticate the publisher or prevent a compromised origin from replacing both artifacts.
+- **Verification:** Verify a signed manifest/image against a public key anchored in firmware; reject invalid signatures, altered images, wrong device/product, expired or downgraded versions; test interrupted update and recovery.
+- **Residual risk:** Physical-device bootloader/secure-boot capability and recovery behavior remain NOT ASSESSED.
