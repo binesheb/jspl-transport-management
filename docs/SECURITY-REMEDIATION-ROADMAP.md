@@ -186,3 +186,17 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - **Remediation:** Disable anonymous access; issue unique device/operator identities; configure least-privilege topic ACLs; use TLS or a trusted private overlay; restrict listener and firewall exposure; decide persistence and retention based on event-loss requirements.
 - **Verification:** Anonymous connect/publish/subscribe fail; each device can access only its assigned topics; revoked identities fail; external traffic is encrypted; broker restart/retention behavior is tested.
 - **Residual risk:** Compose/network exposure and live broker configuration were not tested in this audit.
+
+
+## Evidence refresh — 2026-12-19 09:24 IST
+
+### TRANSPORT-SEC-002 — anonymous MQTT listener remains configured
+
+- **Status:** OPEN; source recheck only. No remediation or runtime verification is claimed.
+- **Confidence:** High for the stated committed-source behavior.
+- **Evidence:** `deployment/mosquitto/mosquitto.conf` blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137` contains `listener 1883 0.0.0.0`, `allow_anonymous true`, and `persistence false`.
+- **Impact:** Reachable clients may connect without identity and publish/subscribe to broker topics, potentially exposing telemetry or allowing forged events.
+- **Remediation:** Disable anonymous access; issue unique device/operator identities; enforce least-privilege topic ACLs, TLS peer verification, restricted listener/firewall exposure and an explicit persistence/retention policy.
+- **Verification criteria:** Anonymous connect/publish/subscribe fail; per-device topic isolation and revocation tests pass; TLS identity is validated; restart/retention behavior and approved exposure are tested.
+- **Residual risk / limitations:** Live broker configuration and network reachability remain NOT ASSESSED.
+- **Standards mapping:** NIST SSDF PW.4/PW.7/PW.8 as applicable; CWE-798/CWE-295 for HRONE, CWE-862/CWE-306 and CWE-116 for CRM as applicable, CWE-798 for bootstrap/device credentials, and relevant OWASP ASVS 5.0 controls for web/API projects. Firmware/network controls are adapted to device provisioning, authenticated transport and signed update requirements.
