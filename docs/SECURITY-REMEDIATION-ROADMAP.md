@@ -207,3 +207,8 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - Fresh `deployment/mosquitto/mosquitto.conf` blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137` contains `listener 1883 0.0.0.0`, `allow_anonymous true`, and `persistence false`.
 - **Status:** anonymous MQTT/network-exposure finding remains OPEN. Broker runtime exposure and deployed ACLs remain NOT ASSESSED. No broker or device was changed.
 - **Verification:** anonymous clients cannot connect; per-device identities and topic ACLs restrict publish/subscribe; revoked credentials fail; approved TLS trust is enforced; persistence/retention behavior is tested and documented.
+
+
+## Reassessment — 2026-12-20 (default branch)
+
+Fresh direct retrieval reconfirmed TRANSPORT-SEC-002 in `deployment/mosquitto/mosquitto.conf` (blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`): listener `1883` binds to `0.0.0.0`, anonymous access is enabled, and persistence is disabled. Fresh retrieval of `firmware/esp32-minimal/src/ota.cpp` (blob `8096f43b5379569460b7ba93e41f5700cf5b6ddb`) reconfirms the existing OTA trust-boundary review target. No broker, deployed device, network exposure, or firmware test was performed. Existing transport findings remain OPEN; do not change production broker/device configuration as part of this documentation reassessment.
