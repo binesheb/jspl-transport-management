@@ -166,3 +166,10 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - **TRANSPORT-SEC-002 remains OPEN.** Fresh retrieval of `deployment/mosquitto/mosquitto.conf` returned blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`; it still specifies listener `1883 0.0.0.0` and `allow_anonymous true`. The associated network publication and broker ACL/runtime state require separate deployment verification.
 - **Required remediation:** disable anonymous access, provision per-device identity, restrict topic ACLs, enable authenticated TLS, and bind/firewall listeners to approved networks. Keep development exceptions isolated and explicit.
 - **Verification:** anonymous connect/publish/subscribe fail; device A cannot access device B topics; revoked credentials fail; TLS identity validation succeeds; externally reachable port inventory matches approved design. No broker/device/live firewall was tested this run; keep OPEN.
+
+## Evidence refresh — 2026-12-19 07:24 IST
+
+- **Status:** Existing finding remains OPEN; this is source-evidence refresh, not remediation or verification.
+- **Source:** `deployment/mosquitto/mosquitto.conf`; blob SHA `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`.
+- Fresh default-branch retrieval reconfirms MQTT listener 1883 bound to 0.0.0.0, anonymous access enabled, and persistence disabled. Treat unauthenticated broker access as OPEN; require device identity, topic ACLs, TLS peer verification and an explicit persistence/retention decision. No network or firmware configuration was changed.
+- **Review scope:** Source/configuration retrieval only. No build, automated test, runtime test, deployment inspection or production access was performed in this update.
