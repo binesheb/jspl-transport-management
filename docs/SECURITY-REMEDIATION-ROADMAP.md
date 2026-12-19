@@ -159,3 +159,10 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - Current default-branch `deployment/mosquitto/mosquitto.conf` blob: `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`.
 - The retrieved configuration binds listener 1883 to `0.0.0.0`, sets `allow_anonymous true`, and disables persistence. This is a configuration finding; actual routing/firewall reachability was not tested.
 - Keep authentication, topic ACL, TLS, persistence/retention and network-boundary tasks OPEN until configuration and negative connection tests are evidenced. No broker configuration was changed.
+
+
+## Default-branch evidence recheck — 2026-12-19
+
+- **TRANSPORT-SEC-002 remains OPEN.** Fresh retrieval of `deployment/mosquitto/mosquitto.conf` returned blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`; it still specifies listener `1883 0.0.0.0` and `allow_anonymous true`. The associated network publication and broker ACL/runtime state require separate deployment verification.
+- **Required remediation:** disable anonymous access, provision per-device identity, restrict topic ACLs, enable authenticated TLS, and bind/firewall listeners to approved networks. Keep development exceptions isolated and explicit.
+- **Verification:** anonymous connect/publish/subscribe fail; device A cannot access device B topics; revoked credentials fail; TLS identity validation succeeds; externally reachable port inventory matches approved design. No broker/device/live firewall was tested this run; keep OPEN.
