@@ -200,3 +200,10 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - **Verification criteria:** Anonymous connect/publish/subscribe fail; per-device topic isolation and revocation tests pass; TLS identity is validated; restart/retention behavior and approved exposure are tested.
 - **Residual risk / limitations:** Live broker configuration and network reachability remain NOT ASSESSED.
 - **Standards mapping:** NIST SSDF PW.4/PW.7/PW.8 as applicable; CWE-798/CWE-295 for HRONE, CWE-862/CWE-306 and CWE-116 for CRM as applicable, CWE-798 for bootstrap/device credentials, and relevant OWASP ASVS 5.0 controls for web/API projects. Firmware/network controls are adapted to device provisioning, authenticated transport and signed update requirements.
+
+
+## Transport MQTT configuration revalidation — 2026-12-19 10:24 IST
+
+- Fresh `deployment/mosquitto/mosquitto.conf` blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137` contains `listener 1883 0.0.0.0`, `allow_anonymous true`, and `persistence false`.
+- **Status:** anonymous MQTT/network-exposure finding remains OPEN. Broker runtime exposure and deployed ACLs remain NOT ASSESSED. No broker or device was changed.
+- **Verification:** anonymous clients cannot connect; per-device identities and topic ACLs restrict publish/subscribe; revoked credentials fail; approved TLS trust is enforced; persistence/retention behavior is tested and documented.
