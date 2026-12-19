@@ -212,3 +212,11 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 ## Reassessment — 2026-12-20 (default branch)
 
 Fresh direct retrieval reconfirmed TRANSPORT-SEC-002 in `deployment/mosquitto/mosquitto.conf` (blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`): listener `1883` binds to `0.0.0.0`, anonymous access is enabled, and persistence is disabled. Fresh retrieval of `firmware/esp32-minimal/src/ota.cpp` (blob `8096f43b5379569460b7ba93e41f5700cf5b6ddb`) reconfirms the existing OTA trust-boundary review target. No broker, deployed device, network exposure, or firmware test was performed. Existing transport findings remain OPEN; do not change production broker/device configuration as part of this documentation reassessment.
+
+## Fresh default-branch evidence refresh — 2026-12-20
+
+- **TRANSPORT-SEC-002 — HIGH / OPEN; confidence HIGH.** Current `deployment/mosquitto/mosquitto.conf` blob: `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`. Lines 1–3 configure `listener 1883 0.0.0.0`, `allow_anonymous true`, and `persistence false`.
+- **Impact/assets:** MQTT broker and transport/device telemetry/control messages. If reachable from an untrusted network, unauthenticated clients may subscribe/publish; persistence is disabled and may cause message loss across restart.
+- **Remediation:** Require broker authentication and per-device/topic ACLs; use TLS where crossing trust boundaries; restrict listener/interface/firewall; decide persistence and QoS based on message criticality; rotate any exposed broker credentials through approved change control.
+- **Verification:** anonymous CONNECT rejected; unauthorized publish/subscribe denied by topic; approved device identity can access only assigned topics; external reachability and restart/recovery behavior tested in staging.
+- **Residual risk:** Actual host firewall, broker deployment and network reachability NOT ASSESSED. No broker or production configuration was changed.
