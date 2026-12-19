@@ -173,3 +173,16 @@ Fresh default-branch retrieval reconfirmed the following source-level conditions
 - **Source:** `deployment/mosquitto/mosquitto.conf`; blob SHA `c3bfef0f97afd2a441369d8be9d21d20a5dbe137`.
 - Fresh default-branch retrieval reconfirms MQTT listener 1883 bound to 0.0.0.0, anonymous access enabled, and persistence disabled. Treat unauthenticated broker access as OPEN; require device identity, topic ACLs, TLS peer verification and an explicit persistence/retention decision. No network or firmware configuration was changed.
 - **Review scope:** Source/configuration retrieval only. No build, automated test, runtime test, deployment inspection or production access was performed in this update.
+
+
+## Fresh audit evidence — 2026-12-19 08:24 IST
+
+### TRANSPORT-SEC-002 — anonymous MQTT listener remains configured
+
+- **Status:** OPEN.
+- **Confidence:** High for the committed broker configuration; live broker reachability NOT ASSESSED.
+- **Evidence:** deployment/mosquitto/mosquitto.conf current default-branch blob c3bfef0f97afd2a441369d8be9d21d20a5dbe137 contains listener 1883 0.0.0.0 and allow_anonymous true (lines 1–2); persistence is disabled (line 3).
+- **Impact:** Reachable clients may connect without identity and publish/subscribe to broker topics, enabling telemetry disclosure or forged transport/device events depending on topic usage.
+- **Remediation:** Disable anonymous access; issue unique device/operator identities; configure least-privilege topic ACLs; use TLS or a trusted private overlay; restrict listener and firewall exposure; decide persistence and retention based on event-loss requirements.
+- **Verification:** Anonymous connect/publish/subscribe fail; each device can access only its assigned topics; revoked identities fail; external traffic is encrypted; broker restart/retention behavior is tested.
+- **Residual risk:** Compose/network exposure and live broker configuration were not tested in this audit.
