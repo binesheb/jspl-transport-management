@@ -220,3 +220,11 @@ Fresh direct retrieval reconfirmed TRANSPORT-SEC-002 in `deployment/mosquitto/mo
 - **Remediation:** Require broker authentication and per-device/topic ACLs; use TLS where crossing trust boundaries; restrict listener/interface/firewall; decide persistence and QoS based on message criticality; rotate any exposed broker credentials through approved change control.
 - **Verification:** anonymous CONNECT rejected; unauthorized publish/subscribe denied by topic; approved device identity can access only assigned topics; external reachability and restart/recovery behavior tested in staging.
 - **Residual risk:** Actual host firewall, broker deployment and network reachability NOT ASSESSED. No broker or production configuration was changed.
+
+
+## Fresh broker configuration evidence recheck — 2026-12-20 06:24 IST
+
+- **TRANSPORT-SEC-002 — HIGH / OPEN / High confidence:** `deployment/mosquitto/mosquitto.conf` current blob `c3bfef0f97afd2a441369d8be9d21d20a5dbe137` was fetched directly. It configures listener 1883 on 0.0.0.0, allow_anonymous true and persistence false. This confirms an all-interface anonymous listener configuration; actual host/network reachability and data impact remain NOT ASSESSED.
+- **Remediation:** require broker authentication, per-client/topic ACLs, deployment-appropriate TLS, network segmentation/firewall restrictions and an explicit persistence/retention decision. Do not change production broker settings without reviewed rollout and device compatibility plan.
+- **Verification:** anonymous clients rejected; unauthorized topic publish/subscribe rejected; authorized device identities isolated; TLS identity validation works; intended retained/session behaviour survives controlled restart; exposure verified from approved network vantage points.
+- **Verification boundary:** configuration retrieval only; no broker, device, firewall or production network was contacted or modified. Finding remains OPEN; no finding is VERIFIED.
