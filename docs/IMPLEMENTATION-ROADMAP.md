@@ -191,3 +191,10 @@ All seven findings remain OPEN. Do not use real employee/customer/location data,
 ### Verification boundary
 
 No code or infrastructure was changed. No tests, SCA/secret/license scans, broker/device tests, live firewall inspection, OTA signature tests or backup restoration were performed. No finding is VERIFIED. Automated source review only; human reviewer not assigned.
+
+
+## Deployment lifecycle review — 2026-12-25
+
+DEPLOY-BOOTSTRAP-001: bootstrap now resolves repository directory, avoids pulling locally buildable services; PoC Windows launcher checks Docker Compose/config, waits for service readiness and reports errors. Shell syntax passed for Bash; Windows launcher and isolated Compose/firmware dependencies NOT VERIFIED. Existing security/release findings remain OPEN; no deployed device modified.
+
+Status: FIXED—UNVERIFIED for runtime/code items until the acceptance tests pass; documentation changes and static checks only verified. Reviewer: automated maintenance. No production execution or destructive operations.
